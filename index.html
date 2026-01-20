@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>台灣習俗文化求籤所 - 儀式音效強化版</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@400;700;900&display=swap');
+        
+        :root {
+            --primary-red: #b91c1c;
+            --gold: #f59e0b;
+            --bg-paper: #fcf8f1;
+        }
+
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            background-color: var(--bg-paper);
+            background-image: url("https://www.transparenttextures.com/patterns/paper-fibers.png");
+            overscroll-behavior: none;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .fortune-title {
+            font-family: 'Noto Serif TC', serif;
+        }
+
+        /* 籤筒容器視覺優化 */
+        .tube-container {
+            position: relative;
+            width: clamp(150px, 45vw, 200px);
+            height: clamp(250px, 55vw, 320px);
+            margin: 0 auto;
+            clip-path: inset(-600px -100px 0px -100px); 
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .bamboo-tube {
+            position: relative;
+            width: 100%;
+            height: 180px;
+            background: linear-gradient(135deg, #7f1d1d 0%, #b91c1c 50%, #7f1d1d 100%);
+            border-radius: 20px 20px 10px 10px;
+            border: 5px solid var(--gold);
+            z-index: 30;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .tube-label {
+            color: var(--gold);
+            writing-mode: vertical-rl;
+            font-size: clamp(1.5rem, 5vw, 2.2rem);
+            font-weight: 900;
+            letter-spacing: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .sticks-layer {
+            position: absolute;
+            bottom: 5px;
+            width: 85%;
+            height: 100%;
+            z-index: 10;
+        }
+
+        .stick {
+            position: absolute;
+            width: 10px;
+            height: 240px;
+            background: #fde68a;
+            border: 1px solid #b45309;
+            border-radius: 4px;
+            bottom: 0;
+            transform-origin: bottom center;
+        }
+
+        .shaking { animation: shakeAction 0.12s infinite linear; }
+        @keyframes shakeAction {
+            0% { transform: translate(4px, 0); }
+            50% { transform: translate(-4px, 0); }
+            100% { transform: translate(4px, 0); }
+        }
+
+        .stick-fly {
+            animation: stickFlyOut 1s cubic-bezier(0.15, 0.85, 0.35, 1.2) forwards;
+            z-index: 40 !important;
+        }
+        @keyframes stickFlyOut {
+            0% { transform: translateY(0) rotate(0); opacity: 1; }
+            40% { transform: translateY(-260px) rotate(15deg); opacity: 1; scale: 1.1; }
+            100% { transform: translateY(-550px) rotate(45deg); opacity: 0; scale: 1.4; }
+        }
+
+        /* 2D 筊杯視覺 */
+        .jiao-sprite {
+            width: 110px;
+            height: 70px;
+            position: relative;
+            display: inline-block;
+            margin: 0 12px;
+            transition: all 0.3s ease;
+        }
+
+        .jiao-shape {
+            width: 100%;
+            height: 100%;
+            border-radius: 50% 50% 10% 10% / 100% 100% 0% 0%;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 1.8rem;
+            border: 3px solid rgba(0,0,0,0.15);
+        }
+
+        .jiao-flat {
+            background: linear-gradient(135deg, #f43f5e, #be123c);
+            color: rgba(255, 255, 255, 0.2);
+        }
+
+        .jiao-convex {
+            background: radial-gradient(circle at 50% 30%, #9f1239, #4c0519);
+            transform: scaleY(-1);
+            box-shadow: 0 -6px 12px rgba(0,0,0,0.4);
+        }
+
+        .jiao-toss-anim { animation: jiaoHopAnim 0.6s ease-out; }
+        @keyframes jiaoHopAnim {
+            0% { transform: translateY(0) scale(0.8); opacity: 0; }
+            50% { transform: translateY(-120px) scale(1.1); opacity: 1; }
+            100% { transform: translateY(0) scale(1); opacity: 1; }
+        }
+
+        /* 懸浮控制區 */
+        .float-controls {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .music-panel {
+            background: white;
+            padding: 8px 16px;
+            border-radius: 50px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            border: 2px solid var(--gold);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .volume-bar {
+            width: 0;
+            overflow: hidden;
+            transition: width 0.3s ease;
+        }
+        .music-panel:hover .volume-bar { width: 80px; }
+
+        .elder-friendly-text { font-size: 1.7rem; line-height: 1.6; font-weight: 700; }
+        @media (max-width: 640px) { .elder-friendly-text { font-size: 1.35rem; } }
+
+        button:active { transform: scale(0.95); }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-3 sm:p-6">
+
+    <!-- 音樂初次啟動遮罩 -->
+    <div id="music-entry-overlay" class="fixed inset-0 bg-red-900 z-[200] flex flex-col items-center justify-center text-white p-8">
+        <div class="text-7xl mb-10 animate-bounce">🏮</div>
+        <h2 class="text-4xl font-black mb-6 tracking-widest text-center">台灣習俗文化求籤所</h2>
+        <p class="text-red-200 mb-10 text-xl text-center">請開啟祭典音樂以啟動求籤儀式</p>
+        <button onclick="initMusicAndStart()" class="bg-amber-500 hover:bg-amber-600 text-white font-black py-8 px-16 rounded-full text-3xl shadow-2xl transition-all transform active:scale-95">
+            開啟音樂並進入 🎵
+        </button>
+    </div>
+
+    <!-- YouTube Player (Hidden) -->
+    <div id="yt-player" class="hidden"></div>
+
+    <!-- 懸浮控制區 -->
+    <div id="float-controls" class="hidden float-controls">
+        <div class="music-panel">
+            <button id="play-pause-btn" onclick="toggleMusic()" class="text-2xl">⏸️</button>
+            <div class="volume-bar">
+                <input type="range" min="0" max="100" value="50" oninput="changeVolume(this.value)" class="w-full accent-amber-500">
+            </div>
+            <span class="text-xs font-bold text-gray-500">音樂音量</span>
+        </div>
+        <button onclick="toggleRealtimeScore(true)" class="bg-amber-500 text-white w-20 h-20 rounded-full shadow-2xl flex flex-col items-center justify-center border-4 border-white transition-transform hover:scale-110 active:scale-90 ml-auto">
+            <span class="text-3xl">🏆</span>
+            <span class="text-[10px] font-black uppercase">積分榜</span>
+        </button>
+    </div>
+
+    <!-- 主應用程式容器 -->
+    <div id="app" class="max-w-xl w-full bg-white rounded-[40px] shadow-2xl overflow-hidden border-[6px] sm:border-[10px] border-red-800 relative">
+        <div class="bg-red-800 p-8 text-center text-white border-b-8 border-amber-500">
+            <h1 class="text-3xl sm:text-4xl font-black mb-2 tracking-[0.2em]">台灣習俗文化求籤所</h1>
+            <div class="flex justify-center items-center gap-4 text-amber-200">
+                <span class="text-xl">⛩️</span>
+                <p class="text-xs sm:text-sm font-bold opacity-90 uppercase tracking-widest italic">Sacred Divination Hall</p>
+                <span class="text-xl">⛩️</span>
+            </div>
+        </div>
+
+        <div class="p-6 sm:p-10">
+            <!-- Setup Screen -->
+            <div id="setup-screen" class="space-y-8 py-4">
+                <div class="text-center">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2">開展活動設定</h2>
+                    <p class="text-gray-500">請設定參與組數與挑戰輪數</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div class="bg-amber-50 p-6 rounded-[30px] border-2 border-amber-200 text-center">
+                        <label class="block text-gray-700 font-bold mb-4 text-xl">參與組數</label>
+                        <div class="flex items-center justify-center gap-8">
+                            <button onclick="adjustVal('groupCount', -1)" class="w-12 h-12 bg-white border-2 border-amber-500 text-amber-600 rounded-full text-2xl font-bold">-</button>
+                            <span id="display-groupCount" class="text-4xl font-black text-red-700 w-10">4</span>
+                            <button onclick="adjustVal('groupCount', 1)" class="w-12 h-12 bg-white border-2 border-amber-500 text-amber-600 rounded-full text-2xl font-bold">+</button>
+                        </div>
+                    </div>
+                    <div class="bg-amber-50 p-6 rounded-[30px] border-2 border-amber-200 text-center">
+                        <label class="block text-gray-700 font-bold mb-4 text-xl">挑戰輪數</label>
+                        <div class="flex items-center justify-center gap-8">
+                            <button onclick="adjustVal('roundCount', -1)" class="w-12 h-12 bg-white border-2 border-amber-500 text-amber-600 rounded-full text-2xl font-bold">-</button>
+                            <span id="display-roundCount" class="text-4xl font-black text-red-700 w-10">5</span>
+                            <button onclick="adjustVal('roundCount', 1)" class="w-12 h-12 bg-white border-2 border-amber-500 text-amber-600 rounded-full text-2xl font-bold">+</button>
+                        </div>
+                    </div>
+                </div>
+                <button onclick="startGame()" class="w-full bg-red-700 text-white font-black py-7 rounded-full shadow-2xl transition-all text-2xl sm:text-3xl hover:bg-red-800">
+                    啟動求籤儀式 🧧
+                </button>
+            </div>
+
+            <!-- Drawing Screen -->
+            <div id="draw-screen" class="hidden text-center py-4 space-y-10">
+                <div class="bg-red-50 py-3 px-8 rounded-full inline-block border-2 border-red-200 shadow-sm">
+                    <span id="turn-indicator" class="text-xl sm:text-2xl font-black text-red-800 tracking-wider"></span>
+                </div>
+                <div class="tube-container" id="tube-area">
+                    <div id="sticks-layer" class="sticks-layer"></div>
+                    <div class="bamboo-tube"><div class="tube-label">習俗籤</div></div>
+                </div>
+                <div class="space-y-6">
+                    <p class="text-2xl sm:text-3xl font-bold text-gray-700">請 <span id="current-player-name" class="text-red-700"></span> 誠心求籤</p>
+                    <button id="draw-btn" onclick="executeDrawAction()" class="bg-red-700 text-white font-black py-7 px-16 rounded-full shadow-2xl transition-all text-2xl sm:text-3xl hover:bg-red-800">
+                        抽籤問事 🏮
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quiz Screen -->
+            <div id="quiz-screen" class="hidden space-y-8">
+                <div class="flex gap-4">
+                    <div class="flex-1 bg-yellow-50 border-4 border-yellow-400 rounded-[30px] p-5 text-center shadow-sm">
+                        <span class="text-xs font-bold text-yellow-800 block mb-1 uppercase">今日運勢</span>
+                        <span id="fortune-text" class="text-3xl sm:text-5xl font-black text-red-700">--</span>
+                    </div>
+                    <div class="flex-1 bg-red-800 border-4 border-amber-500 rounded-[30px] p-5 text-center text-white shadow-sm">
+                        <span class="text-xs font-bold text-amber-200 block mb-1 uppercase">儀式進度</span>
+                        <span id="progress-text" class="text-2xl sm:text-3xl font-black">1 / 5</span>
+                    </div>
+                </div>
+                <div class="bg-white p-2">
+                    <h2 id="question-text" class="text-2xl sm:text-3xl font-black text-gray-800 mb-10 leading-snug">題目載入中...</h2>
+                    <div id="options-container" class="grid grid-cols-1 gap-5"></div>
+                </div>
+            </div>
+
+            <!-- Final Result -->
+            <div id="result-screen" class="hidden text-center py-8 space-y-10">
+                <h2 class="text-4xl sm:text-5xl font-black text-red-800 tracking-widest">🏆 功德圓滿榜</h2>
+                <div id="final-rankings" class="space-y-6"></div>
+                <button onclick="location.reload()" class="w-full bg-gray-800 text-white font-bold py-6 rounded-[30px] text-2xl hover:bg-black transition-all">重新開始儀式</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 擲筊彈窗 -->
+    <div id="toss-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-[150]">
+        <div class="bg-white rounded-[40px] w-full max-w-lg overflow-hidden border-[10px] border-red-700 shadow-2xl">
+            <div class="bg-red-700 p-8 text-center text-white text-3xl font-black border-b-4 border-amber-500">誠心擲筊加分 ⛩️</div>
+            <div class="p-8 sm:p-12 text-center space-y-10">
+                <div class="flex justify-center items-center h-32 sm:h-40">
+                    <div id="jiao-1" class="jiao-sprite"></div>
+                    <div id="jiao-2" class="jiao-sprite"></div>
+                </div>
+                <div id="toss-result-text" class="text-3xl sm:text-4xl font-black h-12"></div>
+                <div id="sheng-count-display" class="text-2xl font-black text-red-600 hidden">連續聖筊：<span id="sheng-count" class="text-4xl">0</span> 次</div>
+                <div class="pt-6 space-y-5">
+                    <button id="toss-btn" onclick="handleToss()" class="w-full py-7 bg-amber-500 text-white font-black rounded-[30px] text-3xl shadow-xl hover:bg-amber-600 transition-all">誠心擲筊</button>
+                    <button id="finish-toss-btn" onclick="finishTossTurn()" class="w-full py-5 bg-gray-200 text-gray-700 font-bold rounded-[25px] text-2xl hidden">功德圓滿，下一位</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 典故彈窗 -->
+    <div id="knowledge-modal" class="hidden fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-[100]">
+        <div class="bg-white rounded-[40px] w-full max-w-2xl overflow-hidden border-[10px] border-amber-500 shadow-2xl">
+            <div id="modal-header" class="p-8 text-center text-white text-3xl font-black"></div>
+            <div class="p-10 space-y-10 text-center">
+                <div class="space-y-4">
+                    <h3 class="text-2xl font-black text-amber-700 underline decoration-amber-200 decoration-4 underline-offset-8">習俗典故說明</h3>
+                    <p id="knowledge-content" class="elder-friendly-text text-gray-800 text-left sm:text-center"></p>
+                </div>
+                <button id="knowledge-next-btn" class="w-full py-7 bg-red-700 text-white font-black rounded-[30px] text-3xl shadow-xl hover:bg-red-800 transition-all"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 即時積分榜 -->
+    <div id="realtime-score-modal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center p-6 z-[110]">
+        <div class="bg-white rounded-[40px] w-full max-w-sm overflow-hidden border-[8px] border-amber-500 shadow-2xl">
+            <div class="bg-amber-500 p-6 text-center text-white text-2xl font-black">目前功德積分榜 🏆</div>
+            <div id="realtime-score-list" class="p-8 space-y-4"></div>
+            <div class="p-6 border-t"><button onclick="toggleRealtimeScore(false)" class="w-full py-4 bg-gray-800 text-white font-black rounded-2xl text-xl shadow-lg">返回儀式</button></div>
+        </div>
+    </div>
+
+    <script>
+        // --- 音效合成系統 ---
+        let audioCtx;
+        function initAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+
+        function playSound(type) {
+            if (!audioCtx) return;
+            const now = audioCtx.currentTime;
+            
+            if (type === 'shake') {
+                // 模擬多個籤碰撞的雜亂聲
+                for(let i=0; i<3; i++) {
+                    const osc = audioCtx.createOscillator();
+                    const g = audioCtx.createGain();
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(150 + Math.random()*200, now + i*0.05);
+                    g.gain.setValueAtTime(0.01, now + i*0.05);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + i*0.05 + 0.05);
+                    osc.connect(g); g.connect(audioCtx.destination);
+                    osc.start(now + i*0.05); osc.stop(now + i*0.05 + 0.05);
+                }
+            } else if (type === 'fly') {
+                const osc = audioCtx.createOscillator();
+                const g = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(400, now);
+                osc.frequency.exponentialRampToValueAtTime(1200, now + 0.8);
+                g.gain.setValueAtTime(0.1, now);
+                g.gain.linearRampToValueAtTime(0, now + 0.8);
+                osc.connect(g); g.connect(audioCtx.destination);
+                osc.start(); osc.stop(now + 0.8);
+            } else if (type === 'correct') {
+                // 模擬木魚聲 (Mu Yu)
+                const osc = audioCtx.createOscillator();
+                const g = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(800, now);
+                osc.frequency.exponentialRampToValueAtTime(400, now + 0.15);
+                g.gain.setValueAtTime(0.2, now);
+                g.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+                osc.connect(g); g.connect(audioCtx.destination);
+                osc.start(); osc.stop(now + 0.15);
+            } else if (type === 'wrong') {
+                const osc = audioCtx.createOscillator();
+                const g = audioCtx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(150, now);
+                g.gain.setValueAtTime(0.1, now);
+                g.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+                osc.connect(g); g.connect(audioCtx.destination);
+                osc.start(); osc.stop(now + 0.4);
+            } else if (type === 'toss') {
+                // 模擬木頭落地聲
+                const noise = audioCtx.createBufferSource();
+                const bufferSize = audioCtx.sampleRate * 0.1;
+                const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+                noise.buffer = buffer;
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'lowpass'; filter.frequency.setValueAtTime(400, now);
+                const g = audioCtx.createGain();
+                g.gain.setValueAtTime(0.3, now);
+                g.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+                noise.connect(filter); filter.connect(g); g.connect(audioCtx.destination);
+                noise.start();
+            } else if (type === 'sheng') {
+                // 喜慶鐘聲
+                const frequencies = [523.25, 659.25, 783.99]; // C-E-G
+                frequencies.forEach((f, i) => {
+                    const osc = audioCtx.createOscillator();
+                    const g = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(f, now + i*0.1);
+                    g.gain.setValueAtTime(0.1, now + i*0.1);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + i*0.1 + 1);
+                    osc.connect(g); g.connect(audioCtx.destination);
+                    osc.start(now + i*0.1); osc.stop(now + i*0.1 + 1);
+                });
+            }
+        }
+
+        // --- 音樂系統 (YouTube) ---
+        let player;
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('yt-player', {
+                height: '0', width: '0',
+                videoId: 'hoUk9SlWhuM',
+                playerVars: { 'autoplay': 0, 'controls': 0, 'loop': 1, 'playlist': 'hoUk9SlWhuM' },
+                events: { 'onReady': () => console.log("祭典音樂準備就緒") }
+            });
+        }
+
+        function initMusicAndStart() {
+            initAudio();
+            if (player && player.playVideo) { player.playVideo(); player.setVolume(50); }
+            document.getElementById('music-entry-overlay').style.display = 'none';
+            document.getElementById('float-controls').classList.remove('hidden');
+        }
+
+        function toggleMusic() {
+            const state = player.getPlayerState();
+            const btn = document.getElementById('play-pause-btn');
+            if (state === YT.PlayerState.PLAYING) { player.pauseVideo(); btn.innerText = "▶️"; }
+            else { player.playVideo(); btn.innerText = "⏸️"; }
+        }
+
+        function changeVolume(val) { if (player && player.setVolume) player.setVolume(val); }
+
+        // --- 40題大題庫 ---
+        const customData = [
+            { q: "圍爐吃魚時，為什麼不能全部吃完？", o: ["魚肉太貴", "年年有餘", "魚刺太多", "留給下頓"], c: 1, k: "「年年有餘」象徵財源滾滾。剩下一點魚代表今年的財富與好運能延續到明年。" },
+            { q: "新娘離開娘家丟下扇子，代表什麼？", o: ["丟掉壞脾氣", "搧走霉運", "分開彼此", "帶來好運"], c: 0, k: "丟扇子諧音「放性地」，象徵將壞脾氣留在娘家，不帶進夫家，祈求婚姻和睦。" },
+            { q: "兩片平面向上的擲筊結果稱為？", o: ["聖筊", "笑筊", "陰筊", "立筊"], c: 1, k: "「笑筊」表示神明笑而不答，或當事人心中已有數，不需要再問。" },
+            { q: "端午節什麼時候最容易立蛋成功？", o: ["半夜子時", "中午午時", "清晨卯時", "傍晚酉時"], c: 1, k: "正午時分（12點）太陽陽氣最盛，傳說立蛋成功代表這一年都會有好運。" },
+            { q: "冬至吃過湯圓代表什麼？", o: ["長高五公分", "增長一歲", "財源廣進", "健康長壽"], c: 1, k: "傳統習俗認為吃過冬至湯圓就代表增長了一歲，也有闔家圓滿之意。" },
+            { q: "農曆七月祭品上插香是為了？", o: ["裝飾美觀", "引導享用", "防止腐壞", "祭拜神明"], c: 1, k: "這稱為「孝孤」，指引好兄弟前來享用祭品，表示誠心供奉，祈求平安。" },
+            { q: "搬家入厝時帶米桶進屋代表？", o: ["衣食無缺", "身體健康", "步步高升", "招財進寶"], c: 0, k: "米桶裝滿並放上紅包，象徵遷入新居後食祿無虞、財源廣進。" },
+            { q: "中秋節台灣盛行烤肉，這主要與哪個因素有關？", o: ["鄭成功軍隊遺風", "廣告標語帶動", "氣候合適", "原住民傳統"], c: 1, k: "1980年代醬油廣告標語「一家烤肉萬家香」深植人心，意外帶動了烤肉風潮。" },
+            { q: "廟宇進入的正確順序是？", o: ["龍門入、虎門出", "虎門入、龍門出", "中間門直入", "隨意進入"], c: 0, k: "「入龍門、出虎口」代表祈福避禍，左側為龍邊、右側為虎邊（以神明視角為準）。" },
+            { q: "春節若打破碗盤，應說什麼話化解？", o: ["碎碎平安", "落地開花", "大吉大利", "歲歲平安"], c: 3, k: "利用「歲歲」與「碎碎」諧音，將凶兆化為吉兆，祈求整年平安。" },
+            { q: "農曆正月十五元宵節又稱？", o: ["上元節", "中元節", "下元節", "天公節"], c: 0, k: "正月十五為天官大帝誕辰，稱為「上元節」。" },
+            { q: "遇到不順心吃豬腳麵線改運，豬腳應選？", o: ["豬前腳", "豬後腳", "豬蹄", "隨意"], c: 0, k: "前腳代表「踢走霉運」，麵線則象徵長壽與延續好運。" },
+            { q: "過年「初一到初五不能掃地」，主要是防止？", o: ["驚動神明", "把財氣掃出門", "家裡不夠乾淨", "垃圾車沒開"], c: 1, k: "習俗認為過年期間的垃圾是「金銀財寶」，掃出去會把福氣與財氣趕走。" },
+            { q: "「收驚」主要是為了處理以下哪種狀況？", o: ["身體發燒", "靈魂受驚嚇", "求取財富", "祈求姻緣"], c: 1, k: "當人受驚導致精神不振、心神不寧時，會尋求傳統儀式來安神。" },
+            { q: "傳說指月亮會被割耳朵，是因為哪位女神？", o: ["嫦娥", "媽祖", "女媧", "九天玄女"], c: 0, k: "這是一則警示小孩要尊敬自然神明的傳說，嫦娥被認為會以此懲罰不敬者。" },
+            { q: "台灣送禮忌諱送「時鐘」，是因為？", o: ["音同終止", "音同送終", "代表沉重", "代表中斷"], c: 1, k: "「送鐘」與「送終」音同，極不吉利，通常會要求對方給一塊錢化解。" },
+            { q: "傳統婚禮踩碎瓦片，瓦片象徵？", o: ["破舊立新", "開枝散葉", "過去的壞脾氣", "嫁妝豐厚"], c: 2, k: "踩碎瓦片代表將新娘過去的壞脾氣或不順遂踩碎，不帶進夫家。" },
+            { q: "農曆十二月二十四日「送神日」，祭拜灶神要準備？", o: ["苦瓜", "甜食(如糖果)", "鹹魚", "大蒜"], c: 1, k: "灶神會上天匯報家事，準備甜食是為了讓祂「嘴甜」多說好話。" },
+            { q: "「未吃五月節粽，破裘不敢放」，是指？", o: ["粽子太好吃", "端午過後氣候才穩定", "端午要穿新衣", "冬天不准吃粽"], c: 1, k: "意思是端午節之前氣候多變，過後才算正式進入夏天。" },
+            { q: "家有喜事分送「紅蛋」，主要是在哪個場合？", o: ["結婚當天", "小孩滿月", "祝壽賀禮", "入厝慶祝"], c: 1, k: "滿月紅蛋象徵生命的傳承、圓滿與新生喜悅。" },
+            { q: "中元普渡常見的「水燈」，主要目的是？", o: ["裝飾美觀", "招引水路好兄弟", "慶祝豐收", "祈求降雨"], c: 1, k: "施放水燈是為了引領水中的亡魂上岸享用祭品，尋求超渡。" },
+            { q: "「月下老人」手中的紅線主要是用來？", o: ["繫住姻緣", "繫住財運", "祈求健康", "縫補衣物"], c: 0, k: "月老執掌婚姻，紅線象徵男女之間命定的良緣姻緣。" },
+            { q: "喪禮回禮常附毛巾，其意義是？", o: ["擦汗用", "洗臉用", "讓賓客洗淨哀傷", "當紀念品"], c: 2, k: "毛巾是感謝賓客弔唁，也象徵擦乾悲傷淚水，回歸正常生活。" },
+            { q: "「筷子插在飯中央」會招來不吉，是因為像？", o: ["腳尾飯(祭死者)", "練習拿筷子", "不禮貌", "飯會變硬"], c: 0, k: "筷子垂直插在飯上極像祭拜亡者的腳尾飯，是生活大忌。" },
+            { q: "「抓周」是小孩幾歲時的活動？", o: ["一歲(周歲)", "兩歲", "三歲", "出生百日"], c: 0, k: "周歲時準備多種物品讓小孩抓取，測驗其未來的志向。" },
+            { q: "「南蜂炮、北天燈」，南蜂炮是指哪個地方？", o: ["旗津", "鹽水", "東港", "新港"], c: 1, k: "鹽水蜂炮是著名的宗教慶典，起源於清朝祈求消除瘟疫。" },
+            { q: "春節領到的紅包錢，通常會放在哪裡代表好運？", o: ["口袋", "枕頭下", "門口", "鞋櫃"], c: 1, k: "「壓歲錢」放在枕頭下壓著，象徵避邪與來年財富穩定。" },
+            { q: "台灣哪位神明被公稱為「海上的守護神」？", o: ["關聖帝君", "媽祖", "土地公", "玄天上帝"], c: 1, k: "媽祖守護漁民與航行安全，是台灣最重要的民間信仰之一。" },
+            { q: "「土地公」的正稱是？", o: ["福德正神", "保生大帝", "城隍爺", "太上老君"], c: 0, k: "福德正神是最貼近民眾基層的神明，管理土地平安與財源。" },
+            { q: "「潤餅」通常在哪個節日食用？", o: ["清明節", "中秋節", "重陽節", "冬至"], c: 0, k: "清明吃潤餅源自寒食節不生火吃冷食的習俗。" },
+            { q: "見面說「恭喜發財」，通常是從哪一天開始？", o: ["除夕", "大年初一", "初四", "初五"], c: 1, k: "大年初一代表一年的開始，互道恭喜祈求新氣象。" },
+            { q: "「七月半」是指哪個節日？", o: ["上元節", "中元節", "中秋節", "重陽節"], c: 1, k: "農曆七月十五為中元普渡，祭拜祖先與孤魂野鬼。" },
+            { q: "過年吃「發糕」，主要象徵什麼？", o: ["步步高升", "發財如意", "發達發財", "闔家團圓"], c: 2, k: "發糕在蒸煮時裂開，裂得越漂亮象徵來年運勢越發。" },
+            { q: "「文昌帝君」主要保佑什麼？", o: ["財運亨通", "學業考運", "身體健康", "航海安全"], c: 1, k: "文昌帝君執掌功名祿位，考生常會帶著准考證前往祭拜。" },
+            { q: "「拜斗」是廟宇常見儀式，主要是為了？", o: ["求姻緣", "祈福延壽", "慶祝新廟", "求取財運"], c: 1, k: "拜斗是道教儀式，為信眾祈求本命星君庇佑，延壽解厄。" },
+            { q: "剪指甲忌諱在什麼時候？", o: ["白天", "吃飯時", "晚上", "洗澡後"], c: 2, k: "古人認為晚上剪指甲會「掉魂」，實為基於光線不佳的安全考量。" },
+            { q: "「紅龜粿」呈現紅色代表什麼意義？", o: ["喜慶吉祥", "辣味口味", "代表血液", "吸引目光"], c: 0, k: "龜形代表長壽，紅色代表喜慶與吉祥，常用於祭祀。" },
+            { q: "「初一早，初二早，初三睏到飽」是因為？", o: ["太累了", "要出國", "老鼠娶親", "不用拜年"], c: 2, k: "傳說大年初三是老鼠娶親的日子，應早早熄燈睡覺以免驚擾。" },
+            { q: "端午節門口掛菖蒲與艾草，是為了？", o: ["驅邪避疫", "裝飾門面", "防蚊蚊蟲", "歡迎賓客"], c: 0, k: "傳統認為五月是毒月，掛上草藥可驅邪避疫。" },
+            { q: "台灣送禮忌諱送「梨子」，是因為音同？", o: ["離(分離)", "難(難過)", "散(散開)", "終(結束)"], c: 0, k: "梨與「離」音同，送禮（特別是給病人）時被視為不祥。" }
+        ];
+
+        let config = { groupCount: 4, roundCount: 5 };
+        let state = { groups: [], currentGroupIndex: 0, currentRound: 1, shengJiaoStreak: 0, usedQuestions: new Set() };
+
+        function adjustVal(key, delta) { 
+            config[key] = Math.max(1, Math.min(key === 'groupCount' ? 6 : 10, config[key] + delta)); 
+            document.getElementById(`display-${key}`).innerText = config[key]; 
+        }
+
+        function startGame() {
+            state.groups = [];
+            const names = ["松柏組", "長青組", "福祿組", "壽康組", "如意組", "吉祥組"];
+            const icons = ["👴", "👵", "👴", "👵", "👴", "👵"];
+            for(let i=0; i<config.groupCount; i++) state.groups.push({ name: names[i], icon: icons[i], score: 0 });
+            document.getElementById('setup-screen').classList.add('hidden');
+            document.getElementById('draw-screen').classList.remove('hidden');
+            initSticks(); updateTurnUI();
+        }
+
+        function initSticks() {
+            const layer = document.getElementById('sticks-layer'); layer.innerHTML = '';
+            for(let i=0; i<35; i++) {
+                const stick = document.createElement('div'); stick.className = 'stick';
+                const leftPos = 4 + (i * 2.6); const rot = (Math.random() * 20) - 10;
+                stick.style.left = `${leftPos}%`; stick.style.transform = `rotate(${rot}deg)`;
+                stick.style.bottom = `${Math.random() * 30}px`;
+                if(i === 17) stick.id = 'lucky-stick';
+                layer.appendChild(stick);
+            }
+        }
+
+        function updateTurnUI() {
+            const g = state.groups[state.currentGroupIndex];
+            document.getElementById('turn-indicator').innerText = `第 ${state.currentRound} 輪儀式`;
+            document.getElementById('current-player-name').innerText = `${g.icon} ${g.name}`;
+        }
+
+        function executeDrawAction() {
+            const wrapper = document.getElementById('tube-area');
+            const lucky = document.getElementById('lucky-stick');
+            const btn = document.getElementById('draw-btn');
+            btn.disabled = true;
+            
+            // 搖晃音效
+            let shakeInterval = setInterval(() => playSound('shake'), 120);
+            wrapper.classList.add('shaking');
+
+            setTimeout(() => {
+                clearInterval(shakeInterval);
+                wrapper.classList.remove('shaking');
+                playSound('fly');
+                lucky.classList.add('stick-fly');
+                setTimeout(() => showQuiz(), 1100);
+            }, 1400);
+        }
+
+        function showQuiz() {
+            document.getElementById('draw-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            const fortunes = ["大吉", "上吉", "中吉", "小吉", "平安"];
+            document.getElementById('fortune-text').innerText = fortunes[Math.floor(Math.random()*fortunes.length)];
+            document.getElementById('progress-text').innerText = `${state.currentRound} / ${config.roundCount}`;
+
+            let availableIdx = [];
+            for(let i=0; i<customData.length; i++) if(!state.usedQuestions.has(i)) availableIdx.push(i);
+            if(availableIdx.length === 0) { state.usedQuestions.clear(); for(let i=0; i<customData.length; i++) availableIdx.push(i); }
+
+            const chosenIdx = availableIdx[Math.floor(Math.random() * availableIdx.length)];
+            state.usedQuestions.add(chosenIdx);
+            const q = customData[chosenIdx];
+            state.currentQ = q;
+
+            document.getElementById('question-text').innerText = q.q;
+            const container = document.getElementById('options-container'); container.innerHTML = '';
+            q.o.forEach((opt, idx) => {
+                const b = document.createElement('button');
+                b.className = "w-full text-left p-5 rounded-[25px] border-4 border-gray-100 font-black text-xl sm:text-2xl flex justify-between items-center bg-white shadow-sm hover:border-red-400 active:bg-red-50";
+                b.innerHTML = `<span>${idx + 1}. ${opt}</span> <span class="text-amber-400">➜</span>`;
+                b.onclick = () => checkResult(idx);
+                container.appendChild(b);
+            });
+        }
+
+        function checkResult(idx) {
+            const isCorrect = idx === state.currentQ.c;
+            const modal = document.getElementById('knowledge-modal');
+            const header = document.getElementById('modal-header');
+            const nextBtn = document.getElementById('knowledge-next-btn');
+            
+            if(isCorrect) {
+                state.groups[state.currentGroupIndex].score += 10;
+                playSound('correct');
+                header.innerText = "✨ 答對了！功德增加 ✨";
+                header.className = "p-8 text-center text-white text-3xl font-black bg-green-600 border-b-4 border-white/20";
+                nextBtn.innerText = "進行擲筊加分 ⛩️";
+                nextBtn.onclick = () => openTossModal();
+            } else {
+                playSound('wrong');
+                header.innerText = "🎋 惜哉！再接再厲 🎋";
+                header.className = "p-8 text-center text-white text-3xl font-black bg-red-600 border-b-4 border-white/20";
+                nextBtn.innerText = "下一組 ➜";
+                nextBtn.onclick = () => closeKnowledgeModal();
+            }
+            document.getElementById('knowledge-content').innerText = state.currentQ.k;
+            modal.classList.remove('hidden');
+        }
+
+        function openTossModal() {
+            document.getElementById('knowledge-modal').classList.add('hidden');
+            document.getElementById('toss-modal').classList.remove('hidden');
+            state.shengJiaoStreak = 0;
+            resetTossUI();
+        }
+
+        function resetTossUI() {
+            document.getElementById('toss-result-text').innerText = "誠心擲筊求好運";
+            document.getElementById('toss-result-text').className = "text-xl font-black text-gray-400 h-12";
+            document.getElementById('sheng-count-display').classList.add('hidden');
+            document.getElementById('toss-btn').classList.remove('hidden');
+            document.getElementById('toss-btn').innerText = "誠心擲筊";
+            document.getElementById('toss-btn').disabled = false;
+            document.getElementById('finish-toss-btn').classList.add('hidden');
+            document.getElementById('jiao-1').innerHTML = `<div class="jiao-shape jiao-flat">福</div>`;
+            document.getElementById('jiao-2').innerHTML = `<div class="jiao-shape jiao-flat">祿</div>`;
+        }
+
+        function handleToss() {
+            const btn = document.getElementById('toss-btn');
+            const resultText = document.getElementById('toss-result-text');
+            const j1 = document.getElementById('jiao-1');
+            const j2 = document.getElementById('jiao-2');
+            btn.disabled = true;
+            
+            playSound('toss');
+            j1.classList.add('jiao-toss-anim'); j2.classList.add('jiao-toss-anim');
+            
+            setTimeout(() => {
+                j1.classList.remove('jiao-toss-anim'); j2.classList.remove('jiao-toss-anim');
+                const r1 = Math.random() > 0.5; const r2 = Math.random() > 0.5;
+                j1.innerHTML = r1 ? `<div class="jiao-shape jiao-flat">陽</div>` : `<div class="jiao-shape jiao-convex"></div>`;
+                j2.innerHTML = r2 ? `<div class="jiao-shape jiao-flat">陽</div>` : `<div class="jiao-shape jiao-convex"></div>`;
+                
+                const streakDisplay = document.getElementById('sheng-count-display');
+                const streakCount = document.getElementById('sheng-count');
+                
+                if (r1 !== r2) {
+                    state.shengJiaoStreak++; state.groups[state.currentGroupIndex].score += 5;
+                    playSound('sheng');
+                    resultText.innerText = "✨ 聖筊！額外 +5 ✨";
+                    resultText.className = "text-3xl font-black text-green-600";
+                    streakDisplay.classList.remove('hidden'); streakCount.innerText = state.shengJiaoStreak;
+                    btn.innerText = "繼續擲筊！"; btn.disabled = false;
+                    document.getElementById('finish-toss-btn').classList.remove('hidden');
+                } else if (r1 && r2) {
+                    playSound('wrong');
+                    resultText.innerText = "😄 笑筊 (神明微笑)"; resultText.className = "text-3xl font-black text-amber-500";
+                    btn.classList.add('hidden'); document.getElementById('finish-toss-btn').classList.remove('hidden');
+                } else {
+                    playSound('wrong');
+                    resultText.innerText = "😠 陰筊 (神明不允)"; resultText.className = "text-3xl font-black text-red-700";
+                    btn.classList.add('hidden'); document.getElementById('finish-toss-btn').classList.remove('hidden');
+                }
+            }, 600);
+        }
+
+        function finishTossTurn() { document.getElementById('toss-modal').classList.add('hidden'); closeKnowledgeModal(); }
+        function closeKnowledgeModal() {
+            document.getElementById('knowledge-modal').classList.add('hidden');
+            state.currentGroupIndex++;
+            if(state.currentGroupIndex >= config.groupCount) { state.currentGroupIndex = 0; state.currentRound++; }
+            if(state.currentRound > config.roundCount) showFinalResults(); else resetDrawScreen();
+        }
+        function resetDrawScreen() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('draw-screen').classList.remove('hidden');
+            document.getElementById('draw-btn').disabled = false;
+            initSticks(); updateTurnUI();
+        }
+        function toggleRealtimeScore(show) {
+            if(show) {
+                const list = document.getElementById('realtime-score-list');
+                list.innerHTML = state.groups.map(g => `
+                    <div class="flex items-center justify-between p-4 bg-amber-50 rounded-2xl border-2 border-amber-200">
+                        <div class="flex items-center gap-4"><span class="text-3xl">${g.icon}</span><span class="text-xl font-bold text-gray-800">${g.name}</span></div>
+                        <span class="text-3xl font-black text-red-700">${g.score}</span>
+                    </div>`).join('');
+            }
+            document.getElementById('realtime-score-modal').classList.toggle('hidden', !show);
+        }
+        function showFinalResults() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            document.getElementById('float-controls').classList.add('hidden');
+            const container = document.getElementById('final-rankings');
+            const sorted = [...state.groups].sort((a,b) => b.score - a.score);
+            container.innerHTML = sorted.map((g, i) => `
+                <div class="flex items-center justify-between p-8 ${i===0?'bg-amber-100 border-4 border-amber-500':'bg-gray-50 border-2 border-gray-200'} rounded-[40px] shadow-lg">
+                    <div class="flex items-center gap-6"><span class="text-4xl font-black text-amber-600">${i+1}</span><span class="text-5xl">${g.icon}</span><span class="text-3xl font-bold text-gray-800">${g.name}</span></div>
+                    <div class="text-right"><span class="text-5xl font-black text-red-700">${g.score}</span><span class="text-xs text-gray-500 block uppercase mt-1">總積分</span></div>
+                </div>`).join('');
+        }
+    </script>
+</body>
+</html>
